@@ -50,6 +50,22 @@ service cloud.firestore {
       allow read, update, delete: if isSuper();
     }
 
+    // Naya Order form (field agent / client): koi bhi bhej sakta hai, sirf super admin padh/badal sakta hai
+    match /hubOrders/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['no', 'agent', 'agentPhone', 'biz', 'owner', 'phone', 'email', 'city', 'gstin',
+                          'appId', 'appName', 'plan', 'planPrice', 'amount', 'backup', 'driveEmail', 'note', 'utr', 'shot', 'status', 'at'])
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.biz is string && request.resource.data.biz.size() > 0 && request.resource.data.biz.size() <= 100
+                    && request.resource.data.owner is string && request.resource.data.owner.size() <= 60
+                    && request.resource.data.phone is string && request.resource.data.phone.size() <= 15
+                    && request.resource.data.email is string && request.resource.data.email.size() <= 80
+                    && request.resource.data.utr is string && request.resource.data.utr.size() > 0 && request.resource.data.utr.size() <= 40
+                    && request.resource.data.amount is number && request.resource.data.amount > 0
+                    && request.resource.data.note is string && request.resource.data.note.size() <= 200
+                    && request.resource.data.shot is string && request.resource.data.shot.size() <= 650000;
+      allow read, update, delete: if isSuper();
+    }
+
     // Google Drive connection + backup status – sirf super admin
     match /system/{docId} {
       allow read, write: if isSuper();

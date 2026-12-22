@@ -1,6 +1,6 @@
 // Simple offline cache for the app shell
-const C = 'niss-hub-v5';
-const SHELL = ['/', '/index.html', '/style.css?v=5', '/app.js?v=5', '/icons/logo-full.png?v=4', '/manifest.webmanifest', '/icons/icon-192.png'];
+const C = 'niss-hub-v7';
+const SHELL = ['/', '/index.html', '/style.css?v=7', '/app.js?v=7', '/qr.js?v=7', '/icons/logo-full.png?v=4', '/manifest.webmanifest', '/icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', (e) => {

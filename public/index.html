@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -73,6 +73,18 @@
         <button class="btn ghost" data-close>Band</button>
       </div>
     </div>
+    <h3>Orders <span class="pill" id="ordCount"></span></h3>
+    <div class="tabs" id="ordTabs">
+      <button type="button" data-f="pending" class="on">Payment check karna hai</button>
+      <button type="button" data-f="paid">Payment mila</button>
+      <button type="button" data-f="done">Account ban gaya</button>
+      <button type="button" data-f="rejected">Reject</button>
+      <button type="button" data-f="all">Sab</button>
+    </div>
+    <div id="orders" class="orders"></div>
+
+
+    <h3 class="mt">Apps</h3>
     <div id="adminList" class="admin-list"></div>
     <button class="btn" id="addApp">+ Naya App jodein</button>
 
@@ -84,6 +96,21 @@
       <label>Email<input id="stEmail"></label>
       <label>Website<input id="stWeb"></label>
       <div><button class="btn" type="submit">Contact save</button></div>
+    </form>
+
+
+    <h3 class="mt">Payment details (order form me dikhenge)</h3>
+    <form id="payForm" class="grid2">
+      <label>Payee naam (QR par)<input id="pyName" placeholder="NISS Technology"></label>
+      <label>UPI ID<input id="pyUpi" placeholder="nisstech@okaxis"></label>
+      <label>Bank ka naam<input id="pyBank"></label>
+      <label>Account holder naam<input id="pyAcc"></label>
+      <label>Account number<input id="pyNo" inputmode="numeric"></label>
+      <label>IFSC<input id="pyIfsc" style="text-transform:uppercase"></label>
+      <label>Card / Net Banking link (Razorpay, PayU…)<input id="pyLink" type="url" placeholder="https://rzp.io/l/..."></label>
+      <label>QR photo (agar UPI ID nahi hai)<input id="pyQr" type="file" accept="image/*"></label>
+      <div class="qrprev" id="pyQrPrev"></div>
+      <div class="row"><button class="btn" type="submit">Payment details save</button><button class="btn ghost" type="button" id="pyQrDel" hidden>QR photo hatayein</button></div>
     </form>
 
     <h3 class="mt">Interest leads (Coming Soon)</h3>
@@ -105,6 +132,9 @@
       </label>
       <label>Order (1,2,3…)<input id="edOrder" type="number" value="1"></label>
     </div>
+    <label>Plans aur price (har line: Naam | Price | Note)
+      <textarea id="edPlans" rows="3" placeholder="Basic | 4999 | 1 user, 1 saal&#10;Standard | 7999 | 3 users"></textarea>
+    </label>
     <p class="err" id="edErr"></p>
     <div class="row between">
       <button type="button" class="btn danger" id="edDelete">Delete</button>
@@ -116,8 +146,88 @@
   </form>
 </dialog>
 
+
+<!-- Naya Order (field agent) -->
+<dialog id="order" class="wide sheet">
+  <div class="ohead">
+    <div><h3>Naya Client / Order</h3><div class="steps" id="oSteps"></div></div>
+    <button type="button" class="icon-btn" id="oClose" aria-label="Band karein">✕</button>
+  </div>
+  <form id="orderForm" novalidate>
+    <section class="ostep" data-step="1">
+      <h4>1. Agent ki jaankari</h4>
+      <p class="muted">Field agent apna naam daalein. Agar client khud bhar raha hai to khaali chhod dein.</p>
+      <div class="grid2">
+        <label>Agent ka naam<input id="oAgent" maxlength="60" autocomplete="name"></label>
+        <label>Agent mobile<input id="oAgentPh" maxlength="15" inputmode="tel"></label>
+      </div>
+    </section>
+    <section class="ostep" data-step="2" hidden>
+      <h4>2. Client ki jaankari</h4>
+      <div class="grid2">
+        <label>Business / Dukaan ka naam *<input id="oBiz" maxlength="100" required></label>
+        <label>Owner ka naam *<input id="oOwner" maxlength="60" required></label>
+        <label>Mobile *<input id="oPhone" maxlength="15" inputmode="tel" required></label>
+        <label>Email (login isi se banega) *<input id="oEmail" type="email" maxlength="80" required></label>
+        <label>City / Address<input id="oCity" maxlength="150"></label>
+        <label>GSTIN (agar hai)<input id="oGst" maxlength="15" style="text-transform:uppercase"></label>
+      </div>
+    </section>
+    <section class="ostep" data-step="3" hidden>
+      <h4>3. Software aur plan</h4>
+      <div id="oApps" class="ochoose"></div>
+      <div class="grid2">
+        <label>Plan<select id="oPlan"></select></label>
+        <label>Backup
+          <select id="oBackup">
+            <option value="cloud">Cloud backup (free)</option>
+            <option value="cloud+drive">Cloud + Google Drive (har 2 ghante)</option>
+          </select>
+        </label>
+        <label id="oDriveWrap" hidden>Drive backup kis email par<input id="oDrive" type="email" maxlength="80" placeholder="Client ka Gmail"></label>
+        <label>Amount (₹) *<input id="oAmt" type="number" min="1" step="1" inputmode="numeric" required></label>
+      </div>
+      <label>Note (koi khaas baat)<input id="oNote" maxlength="200"></label>
+    </section>
+    <section class="ostep" data-step="4" hidden>
+      <h4>4. Payment</h4>
+      <div class="osum" id="oSum"></div>
+      <div class="paybox">
+        <div class="qrwrap" id="oQr"></div>
+        <div class="payinfo">
+          <a class="btn upi" id="oUpiBtn" hidden>📱 UPI app se pay karein</a>
+          <div id="oBank" class="bank"></div>
+          <a class="btn ghost" id="oCard" target="_blank" rel="noopener" hidden>💳 Card / Net Banking se pay karein</a>
+        </div>
+      </div>
+      <div class="oconfirm">
+        <b>Payment karne ke baad:</b>
+        <label>UTR / Transaction ID (12 ankon ka) *<input id="oUtr" maxlength="40" required placeholder="Jaise 4321 8765 1234"></label>
+        <label>Payment ka screenshot (optional)<input id="oShot" type="file" accept="image/*"></label>
+      </div>
+    </section>
+    <section class="ostep" data-step="5" hidden>
+      <div class="done">
+        <div class="tick">✓</div>
+        <h4>Order bhej diya gaya</h4>
+        <p>Order No. <b id="oNo"></b></p>
+        <p class="muted">Payment check hote hi NISS Technology client ka software account bana degi aur login details bhej degi.</p>
+        <a class="btn wa" id="oWa" target="_blank" rel="noopener" hidden>WhatsApp par NISS ko bhejein</a>
+        <button type="button" class="btn ghost" id="oNew">+ Ek aur order</button>
+      </div>
+    </section>
+    <p class="err" id="oErr"></p>
+    <div class="row between" id="oNav">
+      <button type="button" class="btn ghost" id="oBack">← Peeche</button>
+      <button type="submit" class="btn" id="oNext">Aage →</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ordView" class="wide"><div id="ordBody"></div></dialog>
+
 <nav class="dock" id="dock" aria-label="Contact"></nav>
 <div id="toast" class="toast" hidden></div>
-<script type="module" src="/app.js?v=5"></script>
+<script type="module" src="/app.js?v=7"></script>
 </body>
 </html>
