@@ -1,0 +1,4 @@
+{
+  "projects": { "default": "retail-e714f" },
+  "targets": { "retail-e714f": { "hosting": { "hub": ["nisstechnology-app"] } } }
+}

@@ -1,0 +1,14 @@
+NISS Technology App – live karne ke steps (folder: niss-app)
+
+1) Terminal is folder me kholein, phir:
+   firebase hosting:sites:create nisstechnology-app
+   firebase deploy --only hosting:hub
+
+   (Agar "site already exists / taken" aaye to koi aur naam rakhein, jaise niss-tech-app,
+    aur .firebaserc me "nisstechnology-app" ki jagah wahi naam likhein.)
+
+2) Retail wale folder (niss-retail-live_3) me firestore.rules naya wala daalkar:
+   firebase deploy --only firestore:rules
+
+3) App khulega: https://nisstechnology-app.web.app
+   ⚙️ (upar right) → manishkumar33p@gmail.com se login → apps ke link daalein/badlein.

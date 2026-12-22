@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.nisstechnology.app",
+        "sha256_cert_fingerprints": ["17:D7:A8:32:EE:DB:DF:8D:AA:E8:54:8D:C7:67:0C:18:9D:67:4F:7D:A9:BA:7D:2A:5D:ED:6F:7A:F8:96:DD:C0"]
+      }
+    }]
